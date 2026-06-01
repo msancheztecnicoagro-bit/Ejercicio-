@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coach Funcional - Temporizador de 30 Minutos</title>
+    <style>
+        :root {
+            --bg-dark: #121824;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --color-work: #10b981; /* Verde esmeralda */
+            --color-rest: #f43f5e; /* Rosado/Rojo */
+            --color-warm: #eab308; /* Amarillo */
+            --color-accent: #3b82f6; /* Azul */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Selector de Rutinas */
+        .routine-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 600px) {
+            .routine-selector {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .routine-btn {
+            background-color: #334155;
+            color: var(--text-muted);
+            border: 2px solid transparent;
+            padding: 12px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .routine-btn.active {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #60a5fa;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Información de la rutina activa */
+        .routine-info {
+            background: #1e293b;
+            border-left: 4px solid var(--color-accent);
+            padding: 12px 16px;
+            border-radius: 4px;
+        }
+        .routine-info h2 {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+        .routine-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* El Panel del Temporizador principal */
+        .timer-display {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .phase-indicator {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            color: var(--color-warm);
+            transition: color 0.3s;
+        }
+
+        .exercise-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            min-height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .time-left {
+            font-size: 4.5rem;
+            font-weight: 800;
+            font-family: monospace;
+            line-height: 1;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Barras de progreso */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: #334155;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 100%;
+            background-color: var(--color-warm);
+            transition: width 1s linear, background-color 0.3s;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            border-top: 1px solid #334155;
+            padding-top: 12px;
+        }
+
+        /* Controles */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background-color: #10b981;
+            color: white;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-pause {
+            background-color: #ef4444;
+            color: white;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #475569;
+            color: white;
+        }
+
+        /* Lista de reproducción / Siguiente Ejercicio */
+        .playlist {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #334155;
+        }
+
+        .playlist-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .playlist-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+            color: #cbd5e1;
+        }
+
+        .playlist-item.active {
+            background-color: rgba(59, 130, 246, 0.15);
+            border-left: 3px solid var(--color-accent);
+            color: white;
+            font-weight: 600;
+        }
+
+        .playlist-item.upcoming {
+            opacity: 0.6;
+        }
+
+        /* Sonido Toggle */
+        .sound-control {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .sound-control input {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Coach Pro - Funcional Peso Corporal</h1>
+        <p>Entrenamiento Inteligente Continuo • 30 Minutos Exactos</p>
+    </header>
+
+    <div class="container">
+        <!-- Selector de Rutinas -->
+        <div class="routine-selector">
+            <button class="routine-btn active" onclick="selectRoutine(1)">Rutina 1<br><small>Base Fuerza</small></button>
+            <button class="routine-btn" onclick="selectRoutine(2)">Rutina 2<br><small>Cardio Motor</small></button>
+            <button class="routine-btn" onclick="selectRoutine(3)">Rutina 3<br><small>Core / Control</small></button>
+            <button class="routine-btn" onclick="selectRoutine(4)">Rutina 4<br><small>Metabólica</small></button>
+        </div>
+
+        <!-- Info de la Rutina Seleccionada -->
+        <div class="routine-info" id="routine-info-box">
+            <h2 id="routine-title">Rutina 1: Base Funcional (Fuerza General)</h2>
+            <p id="routine-desc">Enfoque: Dominio de los patrones de movimiento con control estricto y técnica impecable.</p>
+        </div>
+
+        <!-- Pantalla del Cronómetro -->
+        <div class="timer-display" id="timer-display-card">
+            <div class="phase-indicator" id="phase-lbl">PREPARADO</div>
+            <div class="exercise-name" id="exercise-lbl">Selecciona una rutina y dale a iniciar</div>
+            <div class="time-left" id="time-lbl">05:00</div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar" style="width: 100%;"></div>
+            </div>
+
+            <div class="meta-info">
+                <div id="round-lbl">Ronda: --</div>
+                <div id="total-time-lbl">Tiempo Total Restante: 30:00</div>
+            </div>
+        </div>
+
+        <!-- Controles de Ejecución -->
+        <div class="controls">
+            <button class="btn btn-primary" id="start-btn" onclick="toggleTimer()">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Iniciar
+            </button>
+            <button class="btn btn-secondary" onclick="resetWorkout()">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                Reiniciar
+            </button>
+        </div>
+
+        <!-- Audio checkbox -->
+        <div class="sound-control">
+            <label><input type="checkbox" id="sound-chk" checked> Activar alertas auditivas (Beeps)</label>
+        </div>
+
+        <!-- Lista de Ejercicios -->
+        <div class="playlist">
+            <div class="playlist-title">Secuencia del Circuito</div>
+            <div id="playlist-items">
+                <!-- Inyectado dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de Datos de las 4 rutinas
+        const routineData = {
+            1: {
+                name: "Rutina 1: Base Funcional (Fuerza General)",
+                desc: "Enfoque: Cimientos sólidos, control de postura y fuerza estructural limpia.",
+                exercises: ["Sentadillas clásicas (Squats)", "Flexiones de pecho (Push-ups)", "Zancadas alternas (Lunges)", "Plancha frontal (Plank)", "Puente de glúteo", "Escaladores (Mountain climbers)"]
+            },
+            2: {
+                name: "Rutina 2: Motor Cardiovascular (Agilidad y Resistencia)",
+                desc: "Enfoque: Elevar pulsaciones, agilidad dinámica y quema calórica intensa.",
+                exercises: ["Jumping Jacks", "Sentadillas con salto leve", "Toques de hombro en plancha", "Zancadas hacia atrás", "Medio Burpee (Sprawls)", "Abdominales en bicicleta"]
+            },
+            3: {
+                name: "Rutina 3: Control y Estabilidad (Core Céntrico)",
+                desc: "Enfoque: Tensión muscular controlada, balance unilateral y estabilidad de la zona media.",
+                exercises: ["Sentadilla isométrica (en pared)", "Flexiones excéntricas (bajada lenta)", "Zancada lateral alternada", "Plancha lateral dinámica", "Peso muerto a una pierna", "Plancha tipo oso (Bear hold)"]
+            },
+            4: {
+                name: "Rutina 4: Desafío Metabólico (Potencia Total)",
+                desc: "Enfoque: Máxima explosividad combinando fuerza y resistencia anaeróbica. ¡Último esfuerzo!",
+                exercises: ["Burpees completos", "Zancadas con salto (Jumping lunges)", "Flexiones en diamante (o cerradas)", "Gusano completo (Walkouts)", "Rodillas al pecho cruzadas", "Sentadillas búlgaras (apoyo atrás)"]
+            }
+        };
+
+        // Estado del entrenamiento
+        let currentRoutineId = 1;
+        let timeline = [];
+        let currentStepIndex = 0;
+        let stepTimeRemaining = 0;
+        let totalTimeRemaining = 1800; // 30 minutos en segundos
+        let timerInterval = null;
+        let isRunning = false;
+
+        // Contexto de audio nativo para los beeps (sin archivos externos)
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playBeep(frequency, duration) {
+            if (!document.getElementById('sound-chk').checked) return;
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        // Construir la línea de tiempo exacta de 30 minutos
+        function buildTimeline(routineId) {
+            const routine = routineData[routineId];
+            const list = [];
+
+            // 1. Calentamiento (5 minutos = 300 segundos)
+            list.push({
+                phase: "CALENTAMIENTO",
+                name: "Movilidad articular y activación general",
+                duration: 300,
+                round: "Pre"
+            });
+
+            // 3 Rondas
+            for (let r = 1; r <= 3; r++) {
+                // 6 Ejercicios por ronda
+                routine.exercises.forEach((exName) => {
+                    // Trabajo (45 segundos)
+                    list.push({
+                        phase: "TRABAJO",
+                        name: exName,
+                        duration: 45,
+                        round: r
+                    });
+                    // Transición / Descanso corto (15 segundos)
+                    list.push({
+                        phase: "DESCANSO CORTO",
+                        name: "Transición al siguiente ejercicio",
+                        duration: 15,
+                        round: r
+                    });
+                });
+
+                // Descanso largo entre rondas (1 minuto = 60 segundos) al final de la Ronda 1 y Ronda 2
+                if (r < 3) {
+                    list.push({
+                        phase: "DESCANSO INTERMEDIO",
+                        name: `Recuperación post Ronda ${r} - ¡Hidrátate!`,
+                        duration: 60,
+                        round: r
+                    });
+                }
+            }
+
+            // 4. Enfriamiento (5 minutos = 300 segundos)
+            list.push({
+                phase: "ENFRIAMIENTO",
+                name: "Estiramientos estáticos y respiración",
+                duration: 300,
+                round: "Post"
+            });
+
+            return list;
+        }
+
+        function selectRoutine(id) {
+            if (isRunning) {
+                if (!confirm("Hay un entrenamiento en curso. ¿Deseas cambiar de rutina y reiniciar?")) {
+                    return;
+                }
+            }
+            
+            currentRoutineId = id;
+            
+            // Actualizar botones visuales
+            document.querySelectorAll('.routine-btn').forEach((btn, index) => {
+                if (index + 1 === id) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            // Actualizar caja de texto informativa
+            document.getElementById('routine-title').innerText = routineData[id].name;
+            document.getElementById('routine-desc').innerText = routineData[id].desc;
+
+            resetWorkout();
+        }
+
+        function resetWorkout() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            timerInterval = null;
+            
+            const startBtn = document.getElementById('start-btn');
+            startBtn.innerHTML = `<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Iniciar`;
+            startBtn.className = "btn btn-primary";
+
+            timeline = buildTimeline(currentRoutineId);
+            currentStepIndex = 0;
+            stepTimeRemaining = timeline[0].duration;
+            totalTimeRemaining = 1800; // 30 min total
+
+            updateUI();
+            buildPlaylistUI();
+        }
+
+        function buildPlaylistUI() {
+            const container = document.getElementById('playlist-items');
+            container.innerHTML = "";
+            
+            // Filtrar solo los bloques de TRABAJO, CALENTAMIENTO y ENFRIAMIENTO para no saturar la lista visual
+            timeline.forEach((step, index) => {
+                if (step.phase === "TRABAJO" || step.phase === "CALENTAMIENTO" || step.phase === "ENFRIAMIENTO" || step.phase === "DESCANSO INTERMEDIO") {
+                    const item = document.createElement('div');
+                    item.className = "playlist-item upcoming";
+                    item.id = `step-item-${index}`;
+                    
+                    let tag = "";
+                    if (step.phase === "TRABAJO") tag = `[R${step.round}]`;
+                    if (step.phase === "CALENTAMIENTO") tag = "[Calentar]";
+                    if (step.phase === "ENFRIAMIENTO") tag = "[Enfriar]";
+                    if (step.phase === "DESCANSO INTERMEDIO") tag = "[Descanso]";
+
+                    item.innerHTML = `
+                        <span>${tag} ${step.name}</span>
+                        <span style="font-family: monospace;">${formatTime(step.duration)}</span>
+                    `;
+                    container.appendChild(item);
+                }
+            });
+            highlightPlaylist();
+        }
+
+        function highlightPlaylist() {
+            // Buscar cuál es el paso actual o el paso visible más cercano en la playlist
+            timeline.forEach((step, index) => {
+                const el = document.getElementById(`step-item-${index}`);
+                if (!el) return;
+                
+                if (index === currentStepIndex) {
+                    el.className = "playlist-item active";
+                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else if (index < currentStepIndex) {
+                    el.className = "playlist-item";
+                    el.style.opacity = "0.3";
+                } else {
+                    el.className = "playlist-item upcoming";
+                    el.style.opacity = "0.7";
+                }
+            });
+
+            // Si es un descanso corto, iluminamos el ejercicio previo o el que viene de forma elegante
+            if (timeline[currentStepIndex].phase === "DESCANSO CORTO" && currentStepIndex > 0) {
+                const prevEl = document.getElementById(`step-item-${currentStepIndex - 1}`);
+                if (prevEl) prevEl.className = "playlist-item active";
+            }
+        }
+
+        function toggleTimer() {
+            initAudio(); // Inicializar audio al interactuar
+            if (isRunning) {
+                // Pausar
+                clearInterval(timerInterval);
+                isRunning = false;
+                const startBtn = document.getElementById('start-btn');
+                startBtn.innerHTML = `<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Reanudar`;
+                startBtn.className = "btn btn-primary";
+            } else {
+                // Reanudar / Iniciar
+                isRunning = true;
+                const startBtn = document.getElementById('start-btn');
+                startBtn.innerHTML = `<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> Pausar`;
+                startBtn.className = "btn btn-pause";
+                
+                timerInterval = setInterval(tick, 1000);
+            }
+        }
+
+        function tick() {
+            if (stepTimeRemaining > 0) {
+                stepTimeRemaining--;
+                totalTimeRemaining--;
+                
+                // Alertas de sonido en los últimos 3 segundos
+                if (stepTimeRemaining <= 3 && stepTimeRemaining > 0) {
+                    playBeep(440, 0.1); // Sonido corto agudo
+                }
+            } else {
+                // Siguiente paso de la línea de tiempo
+                currentStepIndex++;
+                if (currentStepIndex < timeline.length) {
+                    stepTimeRemaining = timeline[currentStepIndex].duration;
+                    playBeep(880, 0.4); // Sonido de cambio de bloque
+                    highlightPlaylist();
+                } else {
+                    // Fin del entrenamiento de 30 minutos
+                    clearInterval(timerInterval);
+                    isRunning = false;
+                    playBeep(1200, 1.5);
+                    alert("¡Felicidades! Completaste la rutina de 30 minutos a la perfección.");
+                    resetWorkout();
+                    return;
+                }
+            }
+            updateUI();
+        }
+
+        function updateUI() {
+            const currentStep = timeline[currentStepIndex];
+            if (!currentStep) return;
+
+            // Actualizar textos
+            const phaseLbl = document.getElementById('phase-lbl');
+            phaseLbl.innerText = currentStep.phase;
+            
+            // Colores temáticos dinámicos según fase
+            const card = document.getElementById('timer-display-card');
+            const bar = document.getElementById('progress-bar');
+            
+            if (currentStep.phase === "TRABAJO") {
+                phaseLbl.style.color = "var(--color-work)";
+                bar.style.backgroundColor = "var(--color-work)";
+            } else if (currentStep.phase.startsWith("DESCANSO")) {
+                phaseLbl.style.color = "var(--color-rest)";
+                bar.style.backgroundColor = "var(--color-rest)";
+            } else {
+                phaseLbl.style.color = "var(--color-warm)";
+                bar.style.backgroundColor = "var(--color-warm)";
+            }
+
+            document.getElementById('exercise-lbl').innerText = currentStep.name;
+            document.getElementById('time-lbl').innerText = formatTime(stepTimeRemaining);
+            
+            // Actualizar indicador de Ronda
+            if (typeof currentStep.round === 'number') {
+                document.getElementById('round-lbl').innerText = `Ronda: ${currentStep.round} / 3`;
+            } else {
+                document.getElementById('round-lbl').innerText = `Fase: ${currentStep.round}`;
+            }
+
+            document.getElementById('total-time-lbl').innerText = `Tiempo Total Restante: ${formatTime(totalTimeRemaining)}`;
+
+            // Calcular porcentaje barra de progreso actual
+            const pct = (stepTimeRemaining / currentStep.duration) * 100;
+            bar.style.width = `${pct}%`;
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // Carga inicial al abrir la página
+        window.onload = () => {
+            resetWorkout();
+        };
+    </script>
+</body>
+</html>
