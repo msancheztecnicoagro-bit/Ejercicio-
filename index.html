@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Coach Funcional - Temporizador de 30 Minutos con Visualización</title>
+    <title>Coach Funcional - Temporizador Pro</title>
     <style>
         :root {
             --bg-dark: #121824;
             --bg-card: #1e293b;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --color-work: #10b981; /* Verde esmeralda */
-            --color-rest: #f43f5e; /* Rosado/Rojo */
-            --color-warm: #eab308; /* Amarillo */
-            --color-accent: #3b82f6; /* Azul */
+            --color-work: #10b981;
+            --color-rest: #f43f5e;
+            --color-warm: #eab308;
+            --color-accent: #3b82f6;
         }
 
         * {
@@ -60,14 +60,13 @@
             max-width: 800px;
             background: var(--bg-card);
             border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
             padding: 24px;
             display: flex;
             flex-direction: column;
             gap: 20px;
         }
 
-        /* Selector de Rutinas */
         .routine-selector {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -90,7 +89,6 @@
             font-weight: 600;
             font-size: 0.9rem;
             transition: all 0.2s ease;
-            text-align: center;
         }
 
         .routine-btn.active {
@@ -100,30 +98,12 @@
             box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
         }
 
-        /* Información de la rutina activa */
-        .routine-info {
-            background: #1e293b;
-            border-left: 4px solid var(--color-accent);
-            padding: 12px 16px;
-            border-radius: 4px;
-        }
-        .routine-info h2 {
-            font-size: 1.2rem;
-            margin-bottom: 4px;
-        }
-        .routine-info p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        /* El Panel del Temporizador principal */
         .timer-display {
             background: #0f172a;
             border-radius: 12px;
             padding: 30px;
             text-align: center;
             position: relative;
-            overflow: hidden;
             border: 1px solid #334155;
         }
 
@@ -134,52 +114,42 @@
             letter-spacing: 1.5px;
             margin-bottom: 10px;
             color: var(--color-warm);
-            transition: color 0.3s;
         }
 
         .exercise-name {
-            font-size: 1.8rem;
+            font-size: 1.6rem;
             font-weight: 700;
             margin-bottom: 15px;
             min-height: 2.5rem;
             display: flex;
             align-items: center;
             justify-content: center;
+            color: white;
         }
 
-        /* *** NUEVO: Estilos para el contenedor de visualización *** */
         .exercise-visual-container {
             width: 100%;
-            height: 200px;
+            height: 160px;
             background-color: #1a2335;
             border-radius: 8px;
             margin-bottom: 15px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 2px dashed #334155;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            text-align: center;
-            padding: 10px;
-            position: relative;
-            overflow: hidden;
-        }
-        .concept-visual {
-            text-align: center;
-            display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            max-width: 90%;
+            border: 2px dashed #334155;
+            padding: 10px;
         }
-        .concept-visual svg {
-            color: #4b5563; /* Color neutro para el icono */
+
+        .visual-emoji {
+            font-size: 3.5rem;
             margin-bottom: 5px;
         }
-        .concept-visual .label {
-            color: var(--text-muted);
-            font-size: 0.85rem;
+        
+        .visual-desc {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 500;
         }
 
         .time-left {
@@ -188,10 +158,8 @@
             font-family: monospace;
             line-height: 1;
             margin-bottom: 15px;
-            text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
         }
 
-        /* Barras de progreso */
         .progress-container {
             width: 100%;
             height: 8px;
@@ -205,7 +173,7 @@
             height: 100%;
             width: 100%;
             background-color: var(--color-warm);
-            transition: width 1s linear, background-color 0.3s;
+            transition: width 1s linear;
         }
 
         .meta-info {
@@ -217,17 +185,18 @@
             padding-top: 12px;
         }
 
-        /* Controles */
+        /* Controles de Navegación */
         .controls {
             display: flex;
             justify-content: center;
-            gap: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
             margin-top: 5px;
         }
 
         .btn {
             border: none;
-            padding: 14px 28px;
+            padding: 12px 20px;
             font-size: 1rem;
             font-weight: 700;
             border-radius: 30px;
@@ -235,31 +204,57 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            transition: transform 0.1s, opacity 0.2s;
+            transition: transform 0.1s;
         }
 
-        .btn:active {
-            transform: scale(0.96);
-        }
+        .btn:active { transform: scale(0.96); }
 
         .btn-primary {
             background-color: #10b981;
             color: white;
-            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+            padding: 12px 30px;
         }
 
         .btn-pause {
             background-color: #ef4444;
             color: white;
-            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+            padding: 12px 30px;
         }
 
         .btn-secondary {
             background-color: #475569;
             color: white;
         }
+        
+        .btn-nav {
+            background-color: #3b82f6;
+            color: white;
+        }
 
-        /* Lista de reproducción / Siguiente Ejercicio */
+        /* Controles de Audio */
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+        
+        .audio-controls label {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .audio-controls input[type="range"] {
+            width: 100px;
+            cursor: pointer;
+        }
+
         .playlist {
             background: #0f172a;
             border-radius: 12px;
@@ -273,9 +268,8 @@
             font-size: 0.9rem;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
             font-weight: 700;
+            margin-bottom: 10px;
         }
 
         .playlist-item {
@@ -286,43 +280,30 @@
             font-size: 0.95rem;
             margin-bottom: 4px;
             color: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .playlist-item:hover {
+            background-color: #1e293b;
         }
 
         .playlist-item.active {
-            background-color: rgba(59, 130, 246, 0.15);
+            background-color: rgba(59, 130, 246, 0.2);
             border-left: 3px solid var(--color-accent);
             color: white;
             font-weight: 600;
-        }
-
-        .playlist-item.upcoming {
-            opacity: 0.6;
-        }
-
-        /* Sonido Toggle */
-        .sound-control {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 8px;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .sound-control input {
-            cursor: pointer;
         }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>Coach Pro - Funcional Peso Corporal</h1>
-        <p>Entrenamiento Inteligente Continuo • 30 Minutos Exactos</p>
+        <h1>Coach Pro - Funcional</h1>
+        <p>Temporizador Inteligente • 30 Minutos Exactos</p>
     </header>
 
     <div class="container">
-        <!-- Selector de Rutinas -->
+        <!-- Selector -->
         <div class="routine-selector">
             <button class="routine-btn active" onclick="selectRoutine(1)">Rutina 1<br><small>Base Fuerza</small></button>
             <button class="routine-btn" onclick="selectRoutine(2)">Rutina 2<br><small>Cardio Motor</small></button>
@@ -330,23 +311,18 @@
             <button class="routine-btn" onclick="selectRoutine(4)">Rutina 4<br><small>Metabólica</small></button>
         </div>
 
-        <!-- Info de la Rutina Seleccionada -->
-        <div class="routine-info" id="routine-info-box">
-            <h2 id="routine-title">Rutina 1: Base Funcional (Fuerza General)</h2>
-            <p id="routine-desc">Enfoque: Cimientos sólidos, control de postura y fuerza estructural limpia.</p>
-        </div>
-
-        <!-- Pantalla del Cronómetro -->
+        <!-- Pantalla Cronómetro -->
         <div class="timer-display" id="timer-display-card">
             <div class="phase-indicator" id="phase-lbl">PREPARADO</div>
-            <div class="exercise-name" id="exercise-lbl">Selecciona una rutina y dale a iniciar</div>
+            <div class="exercise-name" id="exercise-lbl">Selecciona e inicia</div>
 
-            <!-- *** NUEVO: Contenedor para la visualización *** -->
+            <!-- Contenedor Visual con Emojis (Garantizado que funciona) -->
             <div class="exercise-visual-container" id="exercise-visual-box">
-                Aquí aparecerá la ilustración del movimiento
+                <div class="visual-emoji">🏋️‍♂️</div>
+                <div class="visual-desc">El ejercicio aparecerá aquí</div>
             </div>
 
-            <div class="time-left" id="time-lbl">05:00</div>
+            <div class="time-left" id="time-lbl">00:00</div>
             
             <div class="progress-container">
                 <div class="progress-bar" id="progress-bar" style="width: 100%;"></div>
@@ -354,92 +330,73 @@
 
             <div class="meta-info">
                 <div id="round-lbl">Ronda: --</div>
-                <div id="total-time-lbl">Tiempo Total Restante: 30:00</div>
+                <div id="total-time-lbl">Tiempo Total: 30:00</div>
             </div>
         </div>
 
-        <!-- Controles de Ejecución -->
+        <!-- Controles Principales -->
         <div class="controls">
-            <button class="btn btn-primary" id="start-btn" onclick="toggleTimer()">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                Iniciar
-            </button>
-            <button class="btn btn-secondary" onclick="resetWorkout()">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-                Reiniciar
-            </button>
+            <button class="btn btn-nav" onclick="prevStep()">⏪ Anterior</button>
+            <button class="btn btn-primary" id="start-btn" onclick="toggleTimer()">▶ Iniciar</button>
+            <button class="btn btn-nav" onclick="nextStep()">Siguiente ⏩</button>
+            <button class="btn btn-secondary" onclick="resetWorkout()">🔄 Reiniciar</button>
         </div>
 
-        <!-- Audio checkbox -->
-        <div class="sound-control">
-            <label><input type="checkbox" id="sound-chk" checked> Activar alertas auditivas (Beeps)</label>
+        <!-- Controles de Audio -->
+        <div class="audio-controls">
+            <label><input type="checkbox" id="sound-chk" checked> 🔊 Beeps</label>
+            <label>Volumen: <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.8"></label>
         </div>
 
-        <!-- Lista de Ejercicios -->
+        <!-- Lista -->
         <div class="playlist">
-            <div class="playlist-title">Secuencia del Circuito</div>
-            <div id="playlist-items">
-                <!-- Inyectado dinámicamente -->
-            </div>
+            <div class="playlist-title">Secuencia (Haz clic para saltar)</div>
+            <div id="playlist-items"></div>
         </div>
     </div>
 
     <script>
-        // Configuración de Datos de las 4 rutinas (image_0.png)
         const routineData = {
-            1: {
-                name: "Rutina 1: Base Funcional (Fuerza General)",
-                desc: "Enfoque: Cimientos sólidos, control de postura y fuerza estructural limpia.",
-                exercises: ["Sentadillas clásicas (Squats)", "Flexiones de pecho (Push-ups)", "Zancadas alternas (Lunges)", "Plancha frontal (Plank)", "Puente de glúteo", "Escaladores (Mountain climbers)"]
-            },
-            2: {
-                name: "Rutina 2: Motor Cardiovascular (Agilidad y Resistencia)",
-                desc: "Enfoque: Elevar pulsaciones, agilidad dinámica y quema calórica intensa.",
-                exercises: ["Jumping Jacks", "Sentadillas con salto leve", "Toques de hombro en plancha", "Zancadas hacia atrás", "Medio Burpee (Sprawls)", "Abdominales en bicicleta"]
-            },
-            3: {
-                name: "Rutina 3: Control y Estabilidad (Core Céntrico)",
-                desc: "Enfoque: Tensión muscular controlada, balance unilateral y estabilidad de la zona media.",
-                exercises: ["Sentadilla isométrica (en pared)", "Flexiones excéntricas (bajada lenta)", "Zancada lateral alternada", "Plancha lateral dinámica", "Peso muerto a una pierna", "Plancha tipo oso (Bear hold)"]
-            },
-            4: {
-                name: "Rutina 4: Desafío Metabólico (Potencia Total)",
-                desc: "Enfoque: Máxima explosividad combinando fuerza y resistencia anaeróbica. ¡Último esfuerzo!",
-                exercises: ["Burpees completos", "Zancadas con salto (Jumping lunges)", "Flexiones en diamante (o cerradas)", "Gusano completo (Walkouts)", "Rodillas al pecho cruzadas", "Sentadillas búlgaras (apoyo atrás)"]
-            }
+            1: { exercises: ["Sentadillas clásicas", "Flexiones de pecho", "Zancadas alternas", "Plancha frontal", "Puente de glúteo", "Escaladores"] },
+            2: { exercises: ["Jumping Jacks", "Sentadillas con salto", "Toques de hombro plancha", "Zancadas hacia atrás", "Medio Burpee (Sprawls)", "Abdominales bicicleta"] },
+            3: { exercises: ["Sentadilla isométrica", "Flexiones excéntricas", "Zancada lateral", "Plancha lateral", "Peso muerto 1 pierna", "Plancha tipo oso"] },
+            4: { exercises: ["Burpees completos", "Zancadas con salto", "Flexiones en diamante", "Gusano (Walkouts)", "Rodillas al pecho", "Sentadillas búlgaras"] }
         };
 
-        // Estado del entrenamiento
         let currentRoutineId = 1;
         let timeline = [];
         let currentStepIndex = 0;
         let stepTimeRemaining = 0;
-        let totalTimeRemaining = 1800; // 30 minutos en segundos
+        let totalTimeRemaining = 1800;
         let timerInterval = null;
         let isRunning = false;
-
-        // Contexto de audio nativo para los beeps (sin archivos externos)
         let audioCtx = null;
 
+        // --- SISTEMA DE AUDIO MEJORADO ---
         function initAudio() {
             if (!audioCtx) {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             }
-        }
-
-        function playBeep(frequency, duration) {
-            if (!document.getElementById('sound-chk').checked) return;
-            initAudio();
             if (audioCtx.state === 'suspended') {
                 audioCtx.resume();
             }
+        }
+
+        function playBeep(frequency, duration, isFinal = false) {
+            if (!document.getElementById('sound-chk').checked) return;
+            initAudio();
+            
             const oscillator = audioCtx.createOscillator();
             const gainNode = audioCtx.createGain();
             
-            oscillator.type = 'sine';
+            oscillator.type = isFinal ? 'square' : 'sine'; // Sonido más fuerte al final
             oscillator.frequency.value = frequency;
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            
+            // Obtener volumen del slider
+            const vol = parseFloat(document.getElementById('volume-slider').value);
+            
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
             
             oscillator.connect(gainNode);
             gainNode.connect(audioCtx.destination);
@@ -448,169 +405,101 @@
             oscillator.stop(audioCtx.currentTime + duration);
         }
 
-        // Construir la línea de tiempo exacta de 30 minutos (image_0.png)
         function buildTimeline(routineId) {
             const routine = routineData[routineId];
             const list = [];
 
-            // 1. Calentamiento (5 minutos = 300 segundos)
-            list.push({
-                phase: "CALENTAMIENTO",
-                name: "Movilidad articular y activación general",
-                duration: 300,
-                round: "Pre"
-            });
+            list.push({ phase: "CALENTAMIENTO", name: "Movilidad articular general", duration: 300, round: "Pre" });
 
-            // 3 Rondas
             for (let r = 1; r <= 3; r++) {
-                // 6 Ejercicios por ronda
                 routine.exercises.forEach((exName) => {
-                    // Trabajo (45 segundos)
-                    list.push({
-                        phase: "TRABAJO",
-                        name: exName,
-                        duration: 45,
-                        round: r
-                    });
-                    // Transición / Descanso corto (15 segundos)
-                    list.push({
-                        phase: "DESCANSO CORTO",
-                        name: "Transición al siguiente ejercicio",
-                        duration: 15,
-                        round: r
-                    });
+                    list.push({ phase: "TRABAJO", name: exName, duration: 45, round: r });
+                    list.push({ phase: "DESCANSO CORTO", name: "Prepárate para el siguiente", duration: 15, round: r });
                 });
-
-                // Descanso largo entre rondas (1 minuto = 60 segundos) al final de la Ronda 1 y Ronda 2
                 if (r < 3) {
-                    list.push({
-                        phase: "DESCANSO INTERMEDIO",
-                        name: `Recuperación post Ronda ${r} - ¡Hidrátate!`,
-                        duration: 60,
-                        round: r
-                    });
+                    list.push({ phase: "DESCANSO INTERMEDIO", name: "Recuperación e Hidratación", duration: 60, round: r });
                 }
             }
-
-            // 4. Enfriamiento (5 minutos = 300 segundos)
-            list.push({
-                phase: "ENFRIAMIENTO",
-                name: "Estiramientos estáticos y respiración",
-                duration: 300,
-                round: "Post"
-            });
+            list.push({ phase: "ENFRIAMIENTO", name: "Estiramientos y respiración", duration: 300, round: "Post" });
 
             return list;
         }
 
         function selectRoutine(id) {
-            if (isRunning) {
-                if (!confirm("Hay un entrenamiento en curso. ¿Deseas cambiar de rutina y reiniciar?")) {
-                    return;
-                }
-            }
-            
             currentRoutineId = id;
-            
-            // Actualizar botones visuales
-            document.querySelectorAll('.routine-btn').forEach((btn, index) => {
-                if (index + 1 === id) btn.classList.add('active');
-                else btn.classList.remove('active');
+            document.querySelectorAll('.routine-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx + 1 === id);
             });
-
-            // Actualizar caja de texto informativa
-            document.getElementById('routine-title').innerText = routineData[id].name;
-            document.getElementById('routine-desc').innerText = routineData[id].desc;
-
             resetWorkout();
         }
 
         function resetWorkout() {
             clearInterval(timerInterval);
             isRunning = false;
-            timerInterval = null;
-            
-            const startBtn = document.getElementById('start-btn');
-            startBtn.innerHTML = `<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Iniciar`;
-            startBtn.className = "btn btn-primary";
+            document.getElementById('start-btn').innerHTML = "▶ Iniciar";
+            document.getElementById('start-btn').className = "btn btn-primary";
 
             timeline = buildTimeline(currentRoutineId);
             currentStepIndex = 0;
             stepTimeRemaining = timeline[0].duration;
-            totalTimeRemaining = 1800; // 30 min total
-
+            recalcTotalTime();
             updateUI();
             buildPlaylistUI();
         }
 
-        function buildPlaylistUI() {
-            const container = document.getElementById('playlist-items');
-            container.innerHTML = "";
-            
-            // Filtrar solo los bloques de TRABAJO, CALENTAMIENTO y ENFRIAMIENTO para no saturar la lista visual
-            timeline.forEach((step, index) => {
-                if (step.phase === "TRABAJO" || step.phase === "CALENTAMIENTO" || step.phase === "ENFRIAMIENTO" || step.phase === "DESCANSO INTERMEDIO") {
-                    const item = document.createElement('div');
-                    item.className = "playlist-item upcoming";
-                    item.id = `step-item-${index}`;
-                    
-                    let tag = "";
-                    if (step.phase === "TRABAJO") tag = `[R${step.round}]`;
-                    if (step.phase === "CALENTAMIENTO") tag = "[Calentar]";
-                    if (step.phase === "ENFRIAMIENTO") tag = "[Enfriar]";
-                    if (step.phase === "DESCANSO INTERMEDIO") tag = "[Descanso]";
-
-                    item.innerHTML = `
-                        <span>${tag} ${step.name}</span>
-                        <span style="font-family: monospace;">${formatTime(step.duration)}</span>
-                    `;
-                    container.appendChild(item);
-                }
-            });
-            highlightPlaylist();
-        }
-
-        function highlightPlaylist() {
-            // Buscar cuál es el paso actual o el paso visible más cercano en la playlist
-            timeline.forEach((step, index) => {
-                const el = document.getElementById(`step-item-${index}`);
-                if (!el) return;
-                
-                if (index === currentStepIndex) {
-                    el.className = "playlist-item active";
-                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                } else if (index < currentStepIndex) {
-                    el.className = "playlist-item";
-                    el.style.opacity = "0.3";
-                } else {
-                    el.className = "playlist-item upcoming";
-                    el.style.opacity = "0.7";
-                }
-            });
-
-            // Si es un descanso corto, iluminamos el ejercicio previo o el que viene de forma elegante
-            if (timeline[currentStepIndex].phase === "DESCANSO CORTO" && currentStepIndex > 0) {
-                const prevEl = document.getElementById(`step-item-${currentStepIndex - 1}`);
-                if (prevEl) prevEl.className = "playlist-item active";
+        // --- SISTEMA DE NAVEGACIÓN MANUAL ---
+        function nextStep() {
+            initAudio(); // Desbloquea audio
+            if (currentStepIndex < timeline.length - 1) {
+                currentStepIndex++;
+                stepTimeRemaining = timeline[currentStepIndex].duration;
+                recalcTotalTime();
+                updateUI();
+                highlightPlaylist();
+                playBeep(600, 0.15); // Sonido de salto
             }
         }
 
+        function prevStep() {
+            initAudio(); // Desbloquea audio
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                stepTimeRemaining = timeline[currentStepIndex].duration;
+                recalcTotalTime();
+                updateUI();
+                highlightPlaylist();
+                playBeep(400, 0.15); // Sonido de retroceso
+            }
+        }
+
+        function jumpToStep(index) {
+            initAudio();
+            currentStepIndex = index;
+            stepTimeRemaining = timeline[currentStepIndex].duration;
+            recalcTotalTime();
+            updateUI();
+            highlightPlaylist();
+        }
+
+        function recalcTotalTime() {
+            let total = stepTimeRemaining;
+            for(let i = currentStepIndex + 1; i < timeline.length; i++){
+                total += timeline[i].duration;
+            }
+            totalTimeRemaining = total;
+        }
+
         function toggleTimer() {
-            initAudio(); // Inicializar audio al interactuar
+            initAudio(); // Muy importante para que el audio funcione
             if (isRunning) {
-                // Pausar
                 clearInterval(timerInterval);
                 isRunning = false;
-                const startBtn = document.getElementById('start-btn');
-                startBtn.innerHTML = `<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Reanudar`;
-                startBtn.className = "btn btn-primary";
+                document.getElementById('start-btn').innerHTML = "▶ Reanudar";
+                document.getElementById('start-btn').className = "btn btn-primary";
             } else {
-                // Reanudar / Iniciar
                 isRunning = true;
-                const startBtn = document.getElementById('start-btn');
-                startBtn.innerHTML = `<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> Pausar`;
-                startBtn.className = "btn btn-pause";
-                
+                document.getElementById('start-btn').innerHTML = "⏸ Pausar";
+                document.getElementById('start-btn').className = "btn btn-pause";
                 timerInterval = setInterval(tick, 1000);
             }
         }
@@ -620,23 +509,28 @@
                 stepTimeRemaining--;
                 totalTimeRemaining--;
                 
-                // Alertas de sonido en los últimos 3 segundos
+                // Beeps cortos en los últimos 3 segundos
                 if (stepTimeRemaining <= 3 && stepTimeRemaining > 0) {
-                    playBeep(440, 0.1); // Sonido corto agudo
+                    playBeep(440, 0.2); 
                 }
             } else {
-                // Siguiente paso de la línea de tiempo
-                currentStepIndex++;
-                if (currentStepIndex < timeline.length) {
+                // Siguiente ejercicio o fin
+                if (currentStepIndex < timeline.length - 1) {
+                    currentStepIndex++;
                     stepTimeRemaining = timeline[currentStepIndex].duration;
-                    playBeep(880, 0.4); // Sonido de cambio de bloque
+                    playBeep(880, 0.5); // Beep de cambio de ejercicio
                     highlightPlaylist();
                 } else {
-                    // Fin del entrenamiento de 30 minutos
+                    // FIN DE RUTINA
                     clearInterval(timerInterval);
                     isRunning = false;
-                    playBeep(1200, 1.5);
-                    alert("¡Felicidades! Completaste la rutina de 30 minutos a la perfección.");
+                    document.getElementById('start-btn').innerHTML = "▶ Iniciar";
+                    document.getElementById('start-btn').className = "btn btn-primary";
+                    
+                    // Beep final fuerte y largo
+                    playBeep(1200, 2.0, true); 
+                    
+                    alert("¡ENTRENAMIENTO COMPLETADO! Eres una máquina.");
                     resetWorkout();
                     return;
                 }
@@ -644,16 +538,76 @@
             updateUI();
         }
 
+        function buildPlaylistUI() {
+            const container = document.getElementById('playlist-items');
+            container.innerHTML = "";
+            
+            timeline.forEach((step, index) => {
+                if (step.phase !== "DESCANSO CORTO") { // Ocultamos los descansos de 15s para no saturar la lista
+                    const item = document.createElement('div');
+                    item.className = "playlist-item";
+                    item.id = `step-item-${index}`;
+                    item.onclick = () => jumpToStep(index); // Permitir saltar al hacer clic
+                    
+                    let tag = step.phase === "TRABAJO" ? `[R${step.round}]` : `[${step.phase}]`;
+                    item.innerHTML = `<span>${tag} ${step.name}</span><span>${formatTime(step.duration)}</span>`;
+                    container.appendChild(item);
+                }
+            });
+            highlightPlaylist();
+        }
+
+        function highlightPlaylist() {
+            document.querySelectorAll('.playlist-item').forEach(el => {
+                el.classList.remove('active');
+                el.style.opacity = "0.5";
+            });
+            
+            // Iluminar el bloque actual (o el trabajo anterior si estamos en descanso corto)
+            let searchIndex = currentStepIndex;
+            if(timeline[currentStepIndex].phase === "DESCANSO CORTO") searchIndex--;
+
+            const activeEl = document.getElementById(`step-item-${searchIndex}`);
+            if (activeEl) {
+                activeEl.classList.add('active');
+                activeEl.style.opacity = "1";
+                activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // --- SISTEMA VISUAL CON EMOJIS (A prueba de fallos) ---
+        function getVisual(step) {
+            let emoji = '⏱️';
+            let desc = 'Descanso';
+
+            if (step.phase === "CALENTAMIENTO") {
+                emoji = '🧘‍♂️'; desc = 'Rotaciones y movilidad articular';
+            } else if (step.phase === "ENFRIAMIENTO") {
+                emoji = '🧘‍♀️'; desc = 'Estira y respira profundo';
+            } else if (step.phase === "DESCANSO INTERMEDIO") {
+                emoji = '💧'; desc = 'Toma agua, respira hondo';
+            } else if (step.phase === "TRABAJO") {
+                const name = step.name.toLowerCase();
+                if (name.includes('sentadilla') || name.includes('squat')) { emoji = '🦵'; desc = 'Espalda recta, baja la cadera'; }
+                else if (name.includes('flexion') || name.includes('push')) { emoji = '💪'; desc = 'Cuerpo recto, pecho al suelo'; }
+                else if (name.includes('zancada') || name.includes('lunge')) { emoji = '🚶'; desc = 'Rodilla trasera casi toca el suelo'; }
+                else if (name.includes('plancha') || name.includes('plank')) { emoji = '🪵'; desc = 'Abdomen duro, cuerpo en línea recta'; }
+                else if (name.includes('jumping') || name.includes('burpee') || name.includes('sprawl')) { emoji = '🔥'; desc = '¡Explosividad! Mantén el ritmo'; }
+                else if (name.includes('abdominales') || name.includes('escaladores') || name.includes('rodillas')) { emoji = '🏃‍♂️'; desc = 'Movimiento constante desde el core'; }
+                else if (name.includes('puente') || name.includes('peso muerto')) { emoji = '🍑'; desc = 'Aprieta los glúteos al subir'; }
+                else { emoji = '⚡'; desc = '¡Dalo todo!'; }
+            }
+
+            return `<div class="visual-emoji">${emoji}</div><div class="visual-desc">${desc}</div>`;
+        }
+
         function updateUI() {
             const currentStep = timeline[currentStepIndex];
             if (!currentStep) return;
 
-            // Actualizar textos
             const phaseLbl = document.getElementById('phase-lbl');
             phaseLbl.innerText = currentStep.phase;
             
-            // Colores temáticos dinámicos según fase
-            const card = document.getElementById('timer-display-card');
             const bar = document.getElementById('progress-bar');
             
             if (currentStep.phase === "TRABAJO") {
@@ -668,153 +622,19 @@
             }
 
             document.getElementById('exercise-lbl').innerText = currentStep.name;
-
-            // *** NUEVO: Actualizar la visualización conceptual ***
-            const visualBox = document.getElementById('exercise-visual-box');
-            visualBox.innerHTML = ''; // Limpiar previo
-
-            if (currentStep.phase === "TRABAJO" || currentStep.phase === "CALENTAMIENTO" || currentStep.phase === "ENFRIAMIENTO") {
-                visualBox.innerHTML = getConceptVisual(currentStep.name);
-            } else if (currentStep.phase.startsWith("DESCANSO")) {
-                visualBox.innerHTML = getRestVisual(currentStep.phase, currentStep.duration);
-            }
-
+            document.getElementById('exercise-visual-box').innerHTML = getVisual(currentStep);
             document.getElementById('time-lbl').innerText = formatTime(stepTimeRemaining);
             
-            // Actualizar indicador de Ronda
             if (typeof currentStep.round === 'number') {
                 document.getElementById('round-lbl').innerText = `Ronda: ${currentStep.round} / 3`;
             } else {
                 document.getElementById('round-lbl').innerText = `Fase: ${currentStep.round}`;
             }
 
-            document.getElementById('total-time-lbl').innerText = `Tiempo Total Restante: ${formatTime(totalTimeRemaining)}`;
+            document.getElementById('total-time-lbl').innerText = `Tiempo Total: ${formatTime(totalTimeRemaining)}`;
 
-            // Calcular porcentaje barra de progreso actual
             const pct = (stepTimeRemaining / currentStep.duration) * 100;
             bar.style.width = `${pct}%`;
-        }
-
-        // *** NUEVO: Generador de Ilustraciones Conceptuales (Icono + Texto) ***
-        function getConceptVisual(exerciseName) {
-            let icon = '';
-            let label = '';
-
-            // Mapeo básico para Calentamiento/Enfriamiento
-            if (exerciseName === "Movilidad articular y activación general") {
-                icon = '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" stroke-linecap="round"/><circle cx="12" cy="12" r="5"/></svg>';
-                label = 'Ilustración: Rotaciones suaves, brazos y piernas';
-            } else if (exerciseName === "Estiramientos estáticos y respiración") {
-                icon = '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3zM15.5 13.5l1.5-3.5-3-1.5-2.5 3zM10.5 21l-.5-3.5M6.5 13L5 15l2 1.5 1.5-1M13.5 21v-3.5L12 15l-1.5 2.5z" stroke-linecap="round"/><path d="M18.5 7.5L20 9l-1.5 1.5"/></svg>';
-                label = 'Ilustración: Estirar cuádriceps, pecho y espalda';
-            } else if (exerciseName === "Transición al siguiente ejercicio") {
-                 icon = '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>';
-                label = 'Ilustración: Prepárate para el siguiente movimiento';
-            } else {
-                // Generar iconos/texto basados en el nombre exacto del ejercicio ( image_0.png)
-                // Usaré iconos SVG simples para representar conceptos clave
-                switch(exerciseName) {
-                    // Rutina 1 & 2 Squat base
-                    case "Sentadillas clásicas (Squats)":
-                    case "Sentadillas con salto leve":
-                        icon = '<svg width="50" height="50" viewBox="0 0 100 100"><rect x="35" y="20" width="30" height="15" rx="5"/><rect x="25" y="40" width="50" height="50" rx="10" fill="currentColor"/><path d="M40 90 L30 110 L70 110 L60 90" stroke="currentColor" stroke-width="5" fill="none"/></svg>';
-                        label = 'Movimiento: Baja cadera, rodillas a 90°';
-                        break;
-                    // Rutina 1 Flexión base
-                    case "Flexiones de pecho (Push-ups)":
-                    case "Flexiones excéntricas (bajada lenta)":
-                    case "Flexiones en diamante (o cerradas)":
-                        icon = '<svg width="50" height="50" viewBox="0 0 100 100"><rect x="15" y="40" width="70" height="30" rx="10"/><rect x="20" y="70" width="10" height="20"/><rect x="70" y="70" width="10" height="20"/></svg>';
-                        label = 'Movimiento: Baja pecho hacia el suelo';
-                        break;
-                    // Rutina 1 Zancada base
-                    case "Zancadas alternas (Lunges)":
-                    case "Zancadas hacia atrás":
-                    case "Zancada lateral alternada":
-                    case "Sentadillas búlgaras (apoyo atrás)":
-                        icon = '<svg width="50" height="50" viewBox="0 0 100 100"><circle cx="50" cy="20" r="15"/><rect x="40" y="40" width="20" height="50"/><rect x="15" y="55" width="20" height="10" rx="5" fill="currentColor"/><rect x="65" y="70" width="20" height="10" rx="5" fill="currentColor"/></svg>';
-                        label = 'Movimiento: Da un paso y baja cadera';
-                        break;
-                    // Rutina 1 Plancha base
-                    case "Plancha frontal (Plank)":
-                    case "Toques de hombro en plancha":
-                    case "Plancha lateral dinámica":
-                    case "Plancha tipo oso (Bear hold)":
-                        icon = '<svg width="50" height="50" viewBox="0 0 100 100"><rect x="10" y="30" width="80" height="40" rx="15" fill="currentColor"/><rect x="15" y="70" width="15" height="10"/><rect x="70" y="70" width="15" height="10"/></svg>';
-                        label = 'Movimiento: Mantener cuerpo recto';
-                        break;
-                    // Rutina 1 Puente Gluteo
-                    case "Puente de glúteo":
-                        icon = '<svg width="50" height="50" viewBox="0 0 100 100"><rect x="15" y="50" width="70" height="20" rx="10" fill="currentColor"/><rect x="10" y="70" width="15" height="10"/><rect x="75" y="70" width="15" height="10"/><path d="M40 20 L60 20" stroke="currentColor" stroke-width="3"/></svg>';
-                        label = 'Movimiento: Elevar cadera';
-                        break;
-                    // Rutina 1 Escalador
-                    case "Escaladores (Mountain climbers)":
-                    case "Rodillas al pecho cruzadas":
-                        icon = '<svg width="50" height="50" viewBox="0 0 100 100"><rect x="10" y="40" width="80" height="30" rx="15" fill="currentColor"/><rect x="25" y="10" width="10" height="30"/><rect x="65" y="10" width="10" height="30"/></svg>';
-                        label = 'Movimiento: Llevar rodillas al pecho';
-                        break;
-                    // Rutina 2 Cardio Jumping Jacks
-                    case "Jumping Jacks":
-                        icon = '<svg width="50" height="50" viewBox="0 0 100 100"><circle cx="50" cy="25" r="15"/><rect x="35" y="45" width="30" height="50"/><path d="M20 50 L80 50 M20 70 L80 70" stroke="currentColor" stroke-width="5"/></svg>';
-                        label = 'Movimiento: Abrir y cerrar brazos/piernas';
-                        break;
-                    // Rutina 2 Cardio Burpee base
-                    case "Medio Burpee (Sprawls)":
-                    case "Burpees completos":
-                        icon = '<svg width="50" height="50" viewBox="0 0 100 100"><rect x="15" y="15" width="10" height="70"/><rect x="75" y="15" width="10" height="70"/><rect x="15" y="40" width="70" height="30" rx="15" fill="currentColor"/></svg>';
-                        label = 'Movimiento: De pie a plancha y vuelta';
-                        break;
-                    // Rutina 2 Core Abdominal base
-                    case "Abdominales en bicicleta":
-                        icon = '<svg width="50" height="50" viewBox="0 0 100 100"><circle cx="25" cy="50" r="15" fill="currentColor"/><circle cx="75" cy="50" r="15" fill="currentColor"/><path d="M35 50 L65 50" stroke="currentColor" stroke-width="3"/></svg>';
-                        label = 'Movimiento: Pedalear con codo cruzado';
-                        break;
-                    // Rutina 3 Isométrica Squat
-                    case "Sentadilla isométrica (en pared)":
-                         icon = '<svg width="50" height="50" viewBox="0 0 100 100"><rect x="35" y="20" width="30" height="15" rx="5"/><rect x="25" y="40" width="50" height="50" rx="10" fill="currentColor"/><path d="M10 10 L10 110 L90 110" stroke="currentColor" stroke-width="5" fill="none"/></svg>';
-                        label = 'Movimiento: Mantener posición sentada';
-                        break;
-                    // Rutina 3 Peso Muerto base
-                    case "Peso muerto a una pierna":
-                         icon = '<svg width="50" height="50" viewBox="0 0 100 100"><circle cx="20" cy="50" r="15" fill="currentColor"/><rect x="30" y="40" width="70" height="30"/><rect x="40" y="70" width="10" height="20"/></svg>';
-                        label = 'Movimiento: Inclinar torso con pierna atrás';
-                        break;
-                    // Rutina 4 Zancada Salto
-                    case "Zancadas con salto (Jumping lunges)":
-                         icon = '<svg width="50" height="50" viewBox="0 0 100 100"><circle cx="50" cy="20" r="15"/><rect x="40" y="40" width="20" height="50"/><path d="M40 100 L20 120 L80 120 L60 100" stroke="currentColor" stroke-width="5" fill="none"/></svg>';
-                        label = 'Movimiento: Salto explosivo entre zancadas';
-                        break;
-                    // Rutina 4 Gusano completo
-                    case "Gusano completo (Walkouts)":
-                         icon = '<svg width="50" height="50" viewBox="0 0 100 100"><circle cx="20" cy="20" r="15"/><rect x="10" y="40" width="10" height="60"/><rect x="80" y="40" width="10" height="60"/><rect x="30" y="60" width="50" height="20" fill="currentColor"/></svg>';
-                        label = 'Movimiento: Caminar con manos a plancha';
-                        break;
-
-                    default:
-                        // Icono genérico si no se encuentra mapeo
-                        icon = '<svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2" stroke-linecap="round"/></svg>';
-                        label = 'Ilustración del movimiento funcional';
-                }
-            }
-
-            return `<div class="concept-visual">${icon}<span class="label">${label}</span></div>`;
-        }
-
-        // *** NUEVO: Ilustración Conceptual para los Descansos ***
-        function getRestVisual(phaseName, durationSeconds) {
-            let icon = '';
-            let label = '';
-            
-            if (phaseName === "DESCANSO CORTO") {
-                icon = '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6v6l4 2" stroke-linecap="round"/><circle cx="12" cy="12" r="10"/><path d="M22 12A10 10 0 1 0 12 22a9.9 9.9 0 0 0 5-1.3" stroke-linecap="round"/></svg>';
-                label = 'Recupera rápido la respiración';
-            } else if (phaseName === "DESCANSO INTERMEDIO") {
-                icon = '<svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6v6l4 2" stroke-linecap="round"/><circle cx="12" cy="12" r="10"/></svg>';
-                label = '¡Hidrátate y prepárate para la siguiente ronda!';
-            }
-
-            return `<div class="concept-visual">${icon}<span class="label" style="color:var(--color-rest); font-weight:600;">${label}</span></div>`;
         }
 
         function formatTime(seconds) {
@@ -823,10 +643,7 @@
             return `${m}:${s}`;
         }
 
-        // Carga inicial al abrir la página
-        window.onload = () => {
-            resetWorkout();
-        };
+        window.onload = resetWorkout;
     </script>
 </body>
 </html>
